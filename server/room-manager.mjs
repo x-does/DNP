@@ -53,7 +53,7 @@ export function sendRoomState(sessionOrSocket, room) {
     room: state,
     playerId: session?.playerId || null,
     isAdmin: Boolean(session?.playerId && room.adminPlayerId === session.playerId),
-    shareUrl: room.code ? `/join/${room.code}` : null,
+    shareUrl: room.code ? `${config.basePath}/join/${room.code}` : null,
   });
 }
 

@@ -73,6 +73,7 @@ The multiplayer/realtime parts require the Node server and WebSocket endpoint. D
 | `HOST` | `0.0.0.0` | Interface the Node server binds to. Use `0.0.0.0` for containers/VPS/LAN sharing. |
 | `PORT` | `8080` | HTTP/WebSocket port. Many managed hosts provide this automatically. |
 | `ALLOWED_ORIGINS` | empty | Optional comma-separated list of browser origins allowed to connect, such as `https://example.com,https://www.example.com`. Leave empty for local testing only. |
+| `BASE_PATH` | empty | Optional mount path such as `/dnp`. Leave empty for standalone root deployment; set to `/dnp` when the app is mounted inside `x-does/node`. |
 
 For local configuration, copy `.env.example` to `.env` after running `npm run create-site`, or create `.env` manually.
 
@@ -93,6 +94,17 @@ Then open:
 
 ```text
 http://localhost:8080
+```
+
+To test the mounted form locally, run with `BASE_PATH=/dnp` and open `http://localhost:8080/dnp`:
+
+```bash
+docker run --rm -p 8080:8080 \
+  -e NODE_ENV=production \
+  -e HOST=0.0.0.0 \
+  -e PORT=8080 \
+  -e BASE_PATH=/dnp \
+  definitely-not-pong
 ```
 
 With Docker Compose:
@@ -179,6 +191,29 @@ Put a reverse proxy such as Nginx, Caddy, or Apache in front of the app for HTTP
 ### Do not use static-only FTP hosting
 
 Static FTP hosting is not sufficient for DefinitelyNotPong. It cannot run `server/index.mjs`, cannot keep WebSocket connections open, and cannot coordinate realtime game rooms. Uploading only `client/` may show a page, but the game server will be missing.
+
+## Vendoring into `x-does/node`
+
+DNP can also be pulled into the main XDOES Node/Next app and mounted at `/dnp` instead of running as a separate public process.
+
+The reusable server entrypoint exports `createDefinitelyNotPongServer(options)` from `server/index.mjs`:
+
+```js
+import { createDefinitelyNotPongServer } from './vendor/dnp/server/index.mjs';
+
+const instance = createDefinitelyNotPongServer({
+  app: expressOrCompatibleApp,
+  server: existingHttpServer,
+  basePath: '/dnp',
+});
+```
+
+When mounted this way:
+
+- static game pages are served below `/dnp`
+- WebSocket clients connect to `/dnp/ws`
+- invite links use `/dnp/join/:code`
+- standalone Docker/root deployment still works with no `BASE_PATH`
 
 ## Deployment helpers
 

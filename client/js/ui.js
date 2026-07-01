@@ -32,8 +32,21 @@ export function normalizeRoomCode(code) {
   return { ok: true, value: normalized };
 }
 
+export function getBasePath() {
+  const configured = window.DNP_CONFIG?.basePath || '';
+  if (configured && configured !== '/') return configured.replace(/\/+$/g, '');
+  const marker = '/dnp';
+  return window.location.pathname === marker || window.location.pathname.startsWith(`${marker}/`) ? marker : '';
+}
+
+export function buildAppUrl(path = '/') {
+  const base = getBasePath();
+  const suffix = String(path || '/').startsWith('/') ? String(path || '/') : `/${path}`;
+  return `${base}${suffix}` || '/';
+}
+
 export function buildInviteUrl(code) {
-  return `${window.location.origin}/join/${encodeURIComponent(code)}`;
+  return `${window.location.origin}${buildAppUrl(`/join/${encodeURIComponent(code)}`)}`;
 }
 
 export function updateConnection(status) {

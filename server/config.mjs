@@ -1,6 +1,13 @@
+function normalizeBasePath(value = '') {
+  const raw = String(value || '').trim();
+  if (!raw || raw === '/') return '';
+  return `/${raw.replace(/^\/+|\/+$/g, '')}`;
+}
+
 export const config = {
   host: process.env.HOST || '0.0.0.0',
   port: Number(process.env.PORT || 8080),
+  basePath: normalizeBasePath(process.env.BASE_PATH || ''),
   allowedOrigins: (process.env.ALLOWED_ORIGINS || '')
     .split(',')
     .map((origin) => origin.trim())

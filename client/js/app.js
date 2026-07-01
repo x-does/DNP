@@ -1,6 +1,6 @@
 import { createRenderer } from './render.js';
 import { createInputController } from './input.js';
-import { $, setMessage, normalizeName, normalizeRoomCode, buildInviteUrl, updateConnection, updateRoomUi, updateGameUi } from './ui.js';
+import { $, setMessage, normalizeName, normalizeRoomCode, buildInviteUrl, buildAppUrl, updateConnection, updateRoomUi, updateGameUi } from './ui.js';
 
 const STORAGE_NAME = 'dnp.displayName';
 const SESSION_ACTION = 'dnp.pendingAction';
@@ -165,7 +165,7 @@ function initRoom() {
 
 function queueAndGo(action) {
   sessionStorage.setItem(SESSION_ACTION, JSON.stringify({ ...action, type: action.type || action.action }));
-  window.location.assign('/room.html');
+  window.location.assign(buildAppUrl('/room.html'));
 }
 
 function readPendingAction() {
@@ -192,5 +192,6 @@ function extractJoinCode() {
 
 function wsUrl() {
   const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-  return `${protocol}//${window.location.host}/ws`;
+  const configured = window.DNP_CONFIG?.wsPath || buildAppUrl('/ws');
+  return `${protocol}//${window.location.host}${configured}`;
 }
